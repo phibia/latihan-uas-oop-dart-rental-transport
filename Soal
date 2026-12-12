@@ -1,0 +1,70 @@
+# Soal UAS Pemrograman Berorientasi Objek (OOP) — Bahasa Dart
+**Studi Kasus: Sistem Manajemen Rental Kendaraan & Transportasi Cahaya Cemerlang (4 Cabang Pool A–D)**
+
+## Deskripsi Studi Kasus & Ketentuan Umum
+PT Cahaya Cemerlang Transport mengelola penyewaan kendaraan operasional yang tersebar di 4 Pool Cabang: **Pool A**, **Pool B**, **Pool C**, dan **Pool D**.
+Bangun aplikasi konsol berbasis **Object-Oriented Programming (OOP)** menggunakan bahasa **Dart** yang menerapkan:
+- **Class & Constructor**
+- **Mixin Perhitungan Biaya Sewa Bertingkat**
+- **Encapsulation** (Private Attribute, Getter & Setter)
+- **Inheritance** (Pewarisan)
+- **Polymorphism** (`@override`)
+- **Arsitektur Program Utama** menggunakan fungsi lokal (`menumasukpin`, `menuutama`, `menukeluar_selesai`), perulangan `while(sistemjalan == false)` / `while(sistemjalan == true)`, dan 4 List cabang (`daftarpoolA` s.d. `daftarpoolD`).
+
+---
+
+## Bagian 1 — Struktur Arsitektur 5 File Proyek
+
+| Nama File | Peran Komponen | Keterangan Fungsi |
+| :--- | :--- | :--- |
+| `kendaraan.dart` | Kelas Induk (Superclass) | Menyimpan atribut umum kendaraan (`platnomor`, `merkkendaraan`, `hargasewaperhari`, `jumlahunit`) dan method `cetakkendaraan()`. |
+| `tarif_rental.dart` | Mixin Perhitungan Biaya | Menyediakan rumus perhitungan total biaya sewa (`hitungtotalrental`) beserta denda/diskon durasi. |
+| `mobil_mpv.dart` | Kelas Anak 1 (Subclass) | `extends Kendaraan with TarifRental`; mengenkapsulasi atribut private `_kapasitaskursi` dan meng-override `cetakkendaraan()`. |
+| `motor_trail.dart` | Kelas Anak 2 (Subclass) | `extends Kendaraan with TarifRental`; mengenkapsulasi atribut private `_kapasitascc` dan meng-override `cetakkendaraan()`. |
+| `main.dart` | Program Utama (Main) | Mengatur validasi PIN (`456`), 4 List pool (`A`–`D`), rekap pendapatan harian, dan kalkulator simulasi tarif rental. |
+
+---
+
+## Bagian 2 — Spesifikasi Class, Mixin, dan Pilar OOP
+
+### A. Kelas Induk — `Kendaraan` (`kendaraan.dart`)
+- **Atribut Publik:** `platnomor` (`String?`), `merkkendaraan` (`String?`), `hargasewaperhari` (`double?`), dan `jumlahunit` (`int?`).
+- **Constructor:** Named parameter constructor `{this.platnomor, this.merkkendaraan, this.hargasewaperhari, this.jumlahunit}`.
+- **Method Induk:** `void cetakkendaraan()` untuk menampilkan informasi standar kendaraan.
+
+### B. Mixin — `TarifRental` (`tarif_rental.dart`)
+- **Deklarasi Method:** `double hitungtotalrental(double harga, int hari, int unit)`
+- **Tahap 1 (Biaya Dasar):** `double total = harga * hari * unit;`
+- **Tahap 2 (Biaya Asuransi Ekstra Unit > 2):** Jika `unit > 2`, tambahkan biaya asuransi armada sebesar **Rp 75.000 per hari** untuk setiap unit kelebihan:
+  `total = total + ((unit - 2) * 75000 * hari);`
+- **Tahap 3 (Diskon Sewa Mingguan > 4 Hari):** Jika `hari > 4`, berikan diskon sewa sebesar **15%** dari total sementara:
+  `total = total * 0.85;`
+
+### C. Kelas Anak 1 — `MobilMpv` (`mobil_mpv.dart`)
+- **Deklarasi Class:** `class MobilMpv extends Kendaraan with TarifRental`
+- **Encapsulation:** Atribut private `int? _kapasitaskursi` dengan getter `getkapasitaskursi` dan setter `setkapasitaskursi`.
+- **Constructor:** Menggunakan `super.` untuk atribut induk serta menangkap parameter `int? kapasitaskursi`.
+- **Polymorphism:** `@override void cetakkendaraan()` memanggil `hitungtotalrental(hargasewaperhari ?? 0, 2, jumlahunit ?? 0)` untuk simulasi 2 hari, lalu mencetak detail Mobil MPV beserta kapasitas kursi dan total simulasi 2 hari.
+
+### D. Kelas Anak 2 — `MotorTrail` (`motor_trail.dart`)
+- **Deklarasi Class:** `class MotorTrail extends Kendaraan with TarifRental`
+- **Encapsulation:** Atribut private `int? _kapasitascc` dengan getter `getkapasitascc` dan setter `setkapasitascc`.
+- **Constructor:** Menggunakan `super.` untuk atribut induk serta menangkap parameter `int? kapasitascc`.
+- **Polymorphism:** `@override void cetakkendaraan()` memanggil `hitungtotalrental(hargasewaperhari ?? 0, 2, jumlahunit ?? 0)` untuk simulasi 2 hari, lalu mencetak detail Motor Trail beserta kapasitas CC dan total simulasi 2 hari.
+
+---
+
+## Bagian 3 — Alur Logika Program Utama (`main.dart`)
+
+1. **Validasi Keamanan PIN Petugas:**
+   - Meminta input PIN petugas (PIN default: `456`) di dalam fungsi lokal `menumasukpin()`.
+   - Menggunakan perulangan `while(sistemjalan == false)` hingga PIN benar (`sistemjalan = true`).
+2. **Penyimpanan Data & Menu Utama Interaktif:**
+   - Siapkan 4 List bertipe kelas induk: `daftarpoolA`, `daftarpoolB`, `daftarpoolC`, dan `daftarpoolD`.
+   - Menggunakan perulangan `while(sistemjalan == true)` untuk memanggil fungsi lokal `menuutama()`.
+3. **Rincian Fitur Menu Utama (1 – 5):**
+   - **Menu 1 — Tambah Data Kendaraan:** Sub-menu pilih Pool (`A/B/C/D`), input `platnomor`, `merkkendaraan`, `hargasewaperhari`, `jumlahunit`, lalu pilih jenis kendaraan (`1. Mobil MPV` / `2. Motor Trail`) beserta kapasitas kursi/CC-nya.
+   - **Menu 2 — Lihat Kondisi Kendaraan & Rekap Pendapatan:** Sub-menu pilih Pool (`A/B/C/D`), tampilkan daftar kendaraan dengan `for` sekaligus jumlahkan `(hargasewaperhari ?? 0) * (jumlahunit ?? 0)` untuk menampilkan **Total Pendapatan Harian Pool** tersebut.
+   - **Menu 3 — Cek Simulasi Tarif Rental:** Pilih jenis kendaraan (`1. Mobil MPV` / `2. Motor Trail`), input harga per hari, lama sewa (hari), dan jumlah unit, lalu hitung menggunakan `hitungtotalrental(...)`.
+   - **Menu 4 — Hapus Data Kendaraan:** Sub-menu pilih Pool (`A/B/C/D`), tampilkan kendaraan di pool tersebut, input `platnomor` yang dihapus, cek dengan `.any(...)`, dan hapus dengan `.removeWhere(...)`.
+   - **Menu 5 — Keluar:** Memanggil fungsi lokal `menukeluar_selesai()` (`exit(0)`).
